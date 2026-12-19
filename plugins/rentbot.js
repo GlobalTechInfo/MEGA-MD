@@ -89,11 +89,12 @@ export default {
         const userNumber = args[0].replace(/[^0-9]/g, '');
         const authId = crypto.randomBytes(4).toString('hex');
         const sessionPath = path.join(process.cwd(), 'session', 'clones', authId);
-        if (!HAS_DB && !fs.existsSync(sessionPath)) {
-            fs.mkdirSync(sessionPath, { recursive: true });
-        }
+        fs.mkdirSync(path.dirname(`${sessionPath}.db`), { recursive: true });
+        let cloneAuth = null;
         async function startClone() {
-            const { state, saveCreds } = await openAuthState({ dbPath: `${sessionPath}.db` });
+            if (!cloneAuth)
+                cloneAuth = await openAuthState({ dbPath: `${sessionPath}.db` });
+            const { state, saveCreds } = cloneAuth;
             const { version } = await fetchLatestBaileysVersion();
             const msgRetryCounterCache = new NodeCache();
             const conn = makeWASocket({
@@ -111,6 +112,7 @@ export default {
                 keepAliveIntervalMs: 30000,
                 mobile: false
             });
+            conn.cloneAuth = cloneAuth;
             if (!conn.authState.creds.registered) {
                 await new Promise(resolve => setTimeout(resolve, 6000));
                 try {
@@ -166,9 +168,29 @@ export default {
                 if (connection === 'close') {
                     const code = lastDisconnect?.error?.output?.statusCode;
                     if (code !== DisconnectReason.loggedOut) {
-                        startClone();
+                        const oldIndex = global.conns.indexOf(conn);
+                        if (oldIndex > -1)
+                            global.conns.splice(oldIndex, 1);
+                        try {
+                            conn.ev.removeAllListeners();
+                            await conn.end(undefined);
+                        }
+                        catch (_e) { /* ignore */ }
+                        await startClone();
                     }
                     else {
+                        try {
+                            conn.ev.removeAllListeners();
+                            await conn.end(undefined);
+                        }
+                        catch (_e) { /* ignore */ }
+                        if (cloneAuth) {
+                            try {
+                                cloneAuth.close();
+                            }
+                            catch (_e) { /* ignore */ }
+                            cloneAuth = null;
+                        }
                         await deleteCloneSession(authId);
                         const index = global.conns.indexOf(conn);
                         if (index > -1)

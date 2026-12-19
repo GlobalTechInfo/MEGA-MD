@@ -81,6 +81,22 @@ global.botname = config.botName || "MEGA-MD";
 global.themeemoji = "•";
 const pairingCode = !process.argv.includes("--qr-code");
 const useMobile = process.argv.includes("--mobile");
+let cachedAuth = null;
+let pairingAttempts = 0;
+async function getAuthHandle() {
+    if (!cachedAuth)
+        cachedAuth = await openAuthState({ dbPath: './session.db' });
+    return cachedAuth;
+}
+async function resetAuthHandle() {
+    if (cachedAuth) {
+        try {
+            cachedAuth.close();
+        }
+        catch (_e) { /* ignore */ }
+        cachedAuth = null;
+    }
+}
 let rl = null;
 let rlClosed = false;
 if (process.stdin.isTTY && !config.pairingNumber) {
@@ -194,7 +210,7 @@ async function startQasimDev() {
         const { version } = await fetchLatestBaileysVersion();
         ensureSessionDirectory();
         await delay(1000);
-        const { state, saveCreds } = await openAuthState({ dbPath: './session.db' });
+        const { state, saveCreds } = await getAuthHandle();
         const _saveCreds = async () => {
             ensureSessionDirectory();
             await saveCreds();
@@ -382,7 +398,7 @@ async function startQasimDev() {
                     rl.close();
                 process.exit(1);
             }
-            const doPairing = async (num, attempt = 1) => {
+            const doPairing = async (num) => {
                 try {
                     let code = await QasimDev.requestPairingCode(num);
                     code = code?.match(/.{1,4}/g)?.join("-") || code;
@@ -394,7 +410,15 @@ async function startQasimDev() {
                     }
                 }
                 catch (error) {
-                    if (attempt < 3) {
+                    pairingAttempts += 1;
+                    if (pairingAttempts < 3) {
+                        printLog('warning', `Pairing failed (${pairingAttempts}/3): ${error?.message || error}. Retrying...`);
+                        try {
+                            QasimDev.ev.removeAllListeners();
+                            await QasimDev.end(undefined);
+                        }
+                        catch (_e) { /* ignore */ }
+                        await resetAuthHandle();
                         clearAuthState('./session', './session.db');
                         await delay(3000);
                         startQasimDev();
@@ -424,6 +448,12 @@ async function startQasimDev() {
             if (qr) {
                 if (isRegistered) {
                     printLog('warning', 'Session rejected by WhatsApp. Clearing and starting fresh pairing...');
+                    try {
+                        QasimDev.ev.removeAllListeners();
+                        await QasimDev.end(undefined);
+                    }
+                    catch (_e) { /* ignore */ }
+                    await resetAuthHandle();
                     clearAuthState('./session', './session.db');
                     await delay(3000);
                     startQasimDev();
@@ -439,6 +469,7 @@ async function startQasimDev() {
                 }
             }
             if (connection === "open") {
+                pairingAttempts = 0;
                 printLog('success', 'Bot connected successfully!');
                 try {
                     const setbioModule = await import('./plugins/setbio.js');
@@ -494,6 +525,7 @@ async function startQasimDev() {
                 }
                 const shouldReconnect = statusCode !== DisconnectReason.loggedOut && statusCode !== 401;
                 if (statusCode === DisconnectReason.loggedOut || statusCode === 401) {
+                    await resetAuthHandle();
                     clearAuthState('./session', './session.db');
                     await delay(3000);
                     startQasimDev();

@@ -13,6 +13,7 @@
  *                                                                           *
  *****************************************************************************/
 import store from '../lib/lightweight_store.js';
+import { clearAuthState } from '../lib/authState.js';
 import fs from 'fs';
 import path from 'path';
 const MONGO_URL = process.env.MONGO_URL;
@@ -26,9 +27,7 @@ async function deleteCloneSession(authId) {
     }
     else {
         const sessionPath = path.join(process.cwd(), 'session', 'clones', authId);
-        if (fs.existsSync(sessionPath)) {
-            fs.rmSync(sessionPath, { recursive: true, force: true });
-        }
+        clearAuthState(sessionPath, `${sessionPath}.db`);
     }
 }
 async function getAllCloneAuthIds() {
@@ -42,7 +41,7 @@ async function getAllCloneAuthIds() {
         const clonesDir = path.join(process.cwd(), 'session', 'clones');
         if (!fs.existsSync(clonesDir))
             return [];
-        return fs.readdirSync(clonesDir);
+        return fs.readdirSync(clonesDir).filter(f => fs.statSync(path.join(clonesDir, f)).isDirectory());
     }
 }
 async function deleteAllCloneSessions() {
@@ -75,6 +74,10 @@ export default {
             for (const conn of global.conns) {
                 try {
                     await conn.logout();
+                    try {
+                        conn.cloneAuth?.close?.();
+                    }
+                    catch (_e) { /* ignore */ }
                     conn.end();
                     stoppedCount++;
                 }
@@ -115,6 +118,14 @@ export default {
             const targetJid = target.user.id;
             const targetNumber = targetJid.split(':')[0];
             await target.logout();
+            try {
+                target.cloneAuth?.close?.();
+            }
+            catch (_e) { /* ignore */ }
+            try {
+                target.end();
+            }
+            catch (_e) { /* ignore */ }
             global.conns.splice(index, 1);
             if (HAS_DB) {
                 const allSettings = await store.getAllSettings('clones') || {};
@@ -135,7 +146,7 @@ export default {
                             try {
                                 const data = JSON.parse(fs.readFileSync(sessionPath, 'utf-8'));
                                 if (data.userNumber === targetNumber) {
-                                    fs.rmSync(path.join(clonesDir, dir), { recursive: true, force: true });
+                                    clearAuthState(path.join(clonesDir, dir), `${path.join(clonesDir, dir)}.db`);
                                     break;
                                 }
                             }
