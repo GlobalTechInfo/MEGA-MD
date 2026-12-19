@@ -12,7 +12,6 @@
         pkgs.sqlite
         pkgs.speedtest-cli
         pkgs.wget
-        pkgs.yarn
         pkgs.pm2
         pkgs.libuuid
     ];
