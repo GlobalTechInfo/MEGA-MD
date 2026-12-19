@@ -1,8 +1,8 @@
-modules = ["nodejs-20", "web", "nix"]
+modules = ["nodejs-24", "web", "nix"]
 run = "npm install && npm start"
 
 [nix]
-channel = "stable-24_05"
+channel = "stable-25_05"
 
 [deployment]
 run = ["sh", "-c", "npm start"]

@@ -12,13 +12,14 @@
  *                 Unauthorized copying or distribution is prohibited.       *
  *                                                                           *
  *****************************************************************************/
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, Browsers } from '@whiskeysockets/baileys';
+import makeWASocket, { DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, Browsers } from '@whiskeysockets/baileys';
 import NodeCache from 'node-cache';
 import pino from 'pino';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import store from '../lib/lightweight_store.js';
+import { openAuthState, clearAuthState } from '../lib/authState.js';
 if (!global.conns)
     global.conns = [];
 const MONGO_URL = process.env.MONGO_URL;
@@ -56,9 +57,7 @@ async function deleteCloneSession(authId) {
     }
     else {
         const sessionPath = path.join(process.cwd(), 'session', 'clones', authId);
-        if (fs.existsSync(sessionPath)) {
-            fs.rmSync(sessionPath, { recursive: true, force: true });
-        }
+        clearAuthState(sessionPath, `${sessionPath}.db`);
     }
 }
 async function _getAllCloneSessions() {
@@ -70,7 +69,7 @@ async function _getAllCloneSessions() {
         const clonesDir = path.join(process.cwd(), 'session', 'clones');
         if (!fs.existsSync(clonesDir))
             return [];
-        return fs.readdirSync(clonesDir);
+        return fs.readdirSync(clonesDir).filter(f => fs.statSync(path.join(clonesDir, f)).isDirectory());
     }
 }
 export default {
@@ -94,13 +93,12 @@ export default {
             fs.mkdirSync(sessionPath, { recursive: true });
         }
         async function startClone() {
-            const { state, saveCreds } = await useMultiFileAuthState(sessionPath);
+            const { state, saveCreds } = await openAuthState({ dbPath: `${sessionPath}.db` });
             const { version } = await fetchLatestBaileysVersion();
             const msgRetryCounterCache = new NodeCache();
             const conn = makeWASocket({
                 version,
                 logger: pino({ level: 'silent' }),
-                printQRInTerminal: false,
                 browser: Browsers.macOS("Chrome"),
                 auth: {
                     creds: state.creds,

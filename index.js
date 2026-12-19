@@ -1,6 +1,6 @@
 import 'dotenv/config';
 
-import fs, { existsSync, mkdirSync, rmSync } from 'fs';
+import fs, { existsSync, mkdirSync } from 'fs';
 import path, { dirname } from 'path';
 import chalk from 'chalk';
 import syntaxerror from 'syntax-error';
@@ -12,11 +12,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 import { smsg } from './lib/myfunc.js';
 import { compileAll } from './lib/compile.js';
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, Browsers, jidDecode, jidNormalizedUser, makeCacheableSignalKeyStore, delay } from '@whiskeysockets/baileys';
+import makeWASocket, { DisconnectReason, fetchLatestBaileysVersion, Browsers, jidDecode, jidNormalizedUser, makeCacheableSignalKeyStore, delay } from '@whiskeysockets/baileys';
 import NodeCache from 'node-cache';
 import pino from 'pino';
 import config from './config.js';
 import store from './lib/lightweight_store.js';
+import { openAuthState, clearAuthState } from './lib/authState.js';
 import SaveCreds from './lib/session.js';
 import { server, PORT } from './lib/server.js';
 import { printLog } from './lib/print.js';
@@ -88,12 +89,17 @@ if (process.stdin.isTTY && !config.pairingNumber) {
     rl.on('close', () => { rlClosed = true; });
 }
 const question = (text) => {
-    if (rl && !rlClosed) {
-        return new Promise((resolve) => rl.question(text, resolve));
+    if (!rl || rlClosed) {
+        if (!process.stdin.isTTY)
+            return Promise.resolve(config.ownerNumber || phoneNumber);
+        rl = readline.createInterface({
+            input: process.stdin,
+            output: process.stdout
+        });
+        rl.on('close', () => { rlClosed = true; });
+        rlClosed = false;
     }
-    else {
-        return Promise.resolve(config.ownerNumber || phoneNumber);
-    }
+    return new Promise((resolve) => rl.question(text, resolve));
 };
 process.on('exit', () => {
     if (rl && !rlClosed)
@@ -113,6 +119,9 @@ function ensureSessionDirectory() {
 }
 function hasValidSession() {
     try {
+        if (existsSync(path.join(__dirname, 'session.db'))) {
+            return true;
+        }
         const credsPath = path.join(__dirname, 'session', 'creds.json');
         if (!existsSync(credsPath))
             return false;
@@ -129,10 +138,7 @@ function hasValidSession() {
             }
             if (creds.registered === false) {
                 printLog('warning', 'Session not registered. Clearing for fresh pairing...');
-                try {
-                    rmSync(path.join(__dirname, 'session'), { recursive: true, force: true });
-                }
-                catch (_e) { /* ignore */ }
+                clearAuthState(path.join(__dirname, 'session'), path.join(__dirname, 'session.db'));
                 return false;
             }
             printLog('success', 'Valid and registered session credentials found');
@@ -186,7 +192,7 @@ async function startQasimDev() {
         const { version } = await fetchLatestBaileysVersion();
         ensureSessionDirectory();
         await delay(1000);
-        const { state, saveCreds } = await useMultiFileAuthState(`./session`);
+        const { state, saveCreds } = await openAuthState({ dbPath: './session.db' });
         const _saveCreds = async () => {
             ensureSessionDirectory();
             await saveCreds();
@@ -208,7 +214,9 @@ async function startQasimDev() {
             getMessage: async (key) => {
                 const jid = jidNormalizedUser(key.remoteJid);
                 const msg = await store.loadMessage(jid, key.id);
-                return msg?.message || "";
+                if (!msg || Boolean(msg.key?.fromMe) !== Boolean(key.fromMe))
+                    return "";
+                return msg.message || "";
             },
             msgRetryCounterCache,
             defaultQueryTimeoutMs: 60000,
@@ -355,12 +363,12 @@ async function startQasimDev() {
             else if (process.env.PAIRING_NUMBER) {
                 phoneNumberInput = process.env.PAIRING_NUMBER;
             }
-            else if (rl && !rlClosed) {
+            else if (process.stdin.isTTY) {
                 phoneNumberInput = await question(chalk.bgBlack(chalk.greenBright(`Please type your WhatsApp number 😍\nFormat: 923001234567 (without + or spaces) : `)));
             }
             else {
                 phoneNumberInput = phoneNumber;
-                printLog('info', `Using default phone number: ${phoneNumberInput}`);
+                printLog('info', `Using default phone number: ${phoneNumberInput} (set PAIRING_NUMBER to override)`);
             }
             phoneNumberInput = phoneNumberInput.replace(/[^0-9]/g, '');
             const pn = PhoneNumber(`+${ phoneNumberInput}`);
@@ -383,10 +391,7 @@ async function startQasimDev() {
                 }
                 catch (error) {
                     if (attempt < 3) {
-                        try {
-                            rmSync('./session', { recursive: true, force: true });
-                        }
-                        catch (_e) { /* ignore */ }
+                        clearAuthState('./session', './session.db');
                         await delay(3000);
                         startQasimDev();
                     }
@@ -413,6 +418,13 @@ async function startQasimDev() {
         QasimDev.ev.on('connection.update', async (s) => {
             const { connection, lastDisconnect, qr } = s;
             if (qr) {
+                if (isRegistered) {
+                    printLog('warning', 'Session rejected by WhatsApp. Clearing and starting fresh pairing...');
+                    clearAuthState('./session', './session.db');
+                    await delay(3000);
+                    startQasimDev();
+                    return;
+                }
                 if (!pairingCode) {
                     try {
                         console.log(await QRCode.toString(qr, { type: 'terminal', small: true }));
@@ -472,12 +484,13 @@ async function startQasimDev() {
             }
             if (connection === 'close') {
                 const statusCode = lastDisconnect?.error?.output?.statusCode;
+                if (statusCode === DisconnectReason.connectionReplaced) {
+                    printLog('error', 'Connection replaced by another session. Close the other session before reconnecting.');
+                    return;
+                }
                 const shouldReconnect = statusCode !== DisconnectReason.loggedOut && statusCode !== 401;
                 if (statusCode === DisconnectReason.loggedOut || statusCode === 401) {
-                    try {
-                        rmSync('./session', { recursive: true, force: true });
-                    }
-                    catch (_e) { /* ignore */ }
+                    clearAuthState('./session', './session.db');
                     await delay(3000);
                     startQasimDev();
                     return;
@@ -527,9 +540,11 @@ async function main() {
     });
 }
 main();
-// Session cleanup interval
+// Session cleanup interval (legacy multi-file store only)
 const sessionDir = path.join(process.cwd(), 'session');
 setInterval(() => {
+    if (existsSync(path.join(process.cwd(), 'session.db')))
+        return;
     if (!fs.existsSync(sessionDir))
         return;
     fs.readdir(sessionDir, (err, files) => {

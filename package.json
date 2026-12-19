@@ -14,9 +14,9 @@
     "start": "node index.js",
     "start:optimized": "node --max-old-space-size=512 --optimize-for-size --gc-interval=100 index.js",
     "start:fresh": "node reset-data.js && node index.js",
-    "dev": "nodemon --watch . --ext js --ignore node_modules --ignore data --ignore session --ignore temp index.js",
+    "dev": "nodemon --watch . --ext js --ignore node_modules --ignore data --ignore session --ignore session.db --ignore temp index.js",
     "reset-data": "node reset-data.js",
-    "reset-session": "node -e \"import('fs').then(f=>f.default.rmSync('./session',{recursive:true,force:true})).then(()=>console.log('Session cleared!'))\"",
+    "reset-session": "node -e \"import('fs').then(({default:fs})=>{for(const p of ['./session','./session.db','./session.db-wal','./session.db-shm'])fs.rmSync(p,{recursive:true,force:true});console.log('Session cleared!')})\"",
     "build": "echo 'No build step needed - plain JS'",
     "lint": "eslint . --ext .js",
     "test": "vitest run",
@@ -46,12 +46,11 @@
   "author": "Qasim Ali",
   "dependencies": {
     "@hapi/boom": "^10.0.1",
-    "@whiskeysockets/baileys": "^6.7.24",
+    "@whiskeysockets/baileys": "^7.2.4",
     "acrcloud": "^1.4.0",
     "api-qasim": "^3.2.10",
     "awesome-phonenumber": "^5.9.0",
     "axios": "^1.8.4",
-    "better-sqlite3": "^12.5.0",
     "chalk": "^5.6.2",
     "cheerio": "^1.2.0",
     "dotenv": "^16.4.5",
@@ -90,8 +89,7 @@
     "yargs-parser": "^21.1.1"
   },
   "allowScripts": {
-    "@whiskeysockets/baileys@6.7.24": true,
-    "better-sqlite3@12.6.2": true,
+    "@whiskeysockets/baileys@7.2.4": true,
     "protobufjs@7.6.6": true,
     "sharp@0.35.5": true
   }

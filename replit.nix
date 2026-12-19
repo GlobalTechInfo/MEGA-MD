@@ -1,7 +1,7 @@
 { pkgs }: {
     deps = [
         pkgs.sudo
-        pkgs.nodejs_20
+        pkgs.nodejs_24
         pkgs.nodePackages.typescript
         pkgs.ffmpeg
         pkgs.imagemagick
