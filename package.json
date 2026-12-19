@@ -84,7 +84,7 @@
     "yt-search": "^2.12.1"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.0.2",
     "nodemon": "^3.1.14",
     "vitest": "^4.0.18"
