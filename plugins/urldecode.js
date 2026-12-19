@@ -1,9 +1,7 @@
 import { downloadMediaMessage } from '@whiskeysockets/baileys';
-import { exec } from 'child_process';
-import { promisify } from 'util';
+import { runPy } from '../lib/native.js';
 import path from 'path';
 import fs from 'fs';
-const execAsync = promisify(exec);
 const WA_LIMIT = 60000;
 function getQuoted(message) {
     return message?.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
@@ -99,7 +97,7 @@ export default {
                 const buf = await downloadMediaMessage(msgObj, 'buffer', {});
                 const tmpFile = path.join(tempDir, `url_in_${id}.txt`);
                 fs.writeFileSync(tmpFile, buf);
-                const result = await execAsync(`python3 "${scriptPath}" extract --file "${tmpFile}"`, { timeout: 30000 });
+                const result = await runPy('urltool.py', ['extract', '--file', tmpFile], { timeout: 30000 });
                 stdout = result.stdout;
                 try {
                     fs.unlinkSync(tmpFile);
@@ -107,8 +105,7 @@ export default {
                 catch { }
             }
             else {
-                const safeText = textInput.replace(/'/g, "'\"'\"'");
-                const result = await execAsync(`python3 "${scriptPath}" ${mode} '${safeText}'`, { timeout: 30000 });
+                const result = await runPy('urltool.py', [mode, textInput], { timeout: 30000 });
                 stdout = result.stdout;
             }
             const data = JSON.parse(stdout.trim());

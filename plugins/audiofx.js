@@ -1,7 +1,7 @@
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import fs from 'fs';
 import path from 'path';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 const effectsMenu = '🎧 *Audio Effects* 🎧\n\n' +
     '• *bass*\n' +
     '• *blown*\n' +
@@ -78,7 +78,7 @@ export default {
             const input = path.join(tmp, `in_${Date.now()}.ogg`);
             const output = path.join(tmp, `out_${Date.now()}.ogg`);
             fs.writeFileSync(input, audioBuffer);
-            exec(`ffmpeg -y -i "${input}" -af "${filter},aresample=48000,asetpts=N/SR" -c:a libopus -b:a 64k -ac 1 "${output}"`, async () => {
+            execFile('ffmpeg', ['-y', '-i', input, '-af', `${filter},aresample=48000,asetpts=N/SR`, '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', output], async () => {
                 const out = fs.readFileSync(output);
                 await sock.sendMessage(chatId, { audio: out, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: message });
                 try {

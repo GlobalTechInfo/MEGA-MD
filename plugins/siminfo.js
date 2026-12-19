@@ -1,7 +1,4 @@
-import { exec } from 'child_process';
-import { promisify } from 'util';
-import path from 'path';
-const execAsync = promisify(exec);
+import { runPy } from '../lib/native.js';
 export default {
     command: 'siminfo',
     aliases: ['phoneinfo', 'numinfo', 'carrier', 'phinfo'],
@@ -25,8 +22,7 @@ export default {
             }, { quoted: message });
         }
         try {
-            const scriptPath = path.join(process.cwd(), 'lib', 'siminfo.py');
-            const { stdout } = await execAsync(`python3 "${scriptPath}" "${input}"`, { timeout: 10000 });
+            const { stdout } = await runPy('siminfo.py', [input], { timeout: 10000 });
             const data = JSON.parse(stdout.trim());
             if (data.error) {
                 return await sock.sendMessage(chatId, {

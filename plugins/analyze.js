@@ -1,10 +1,8 @@
 import { downloadMediaMessage } from '@whiskeysockets/baileys';
-import { exec } from 'child_process';
-import { promisify } from 'util';
 import { getBin } from '../lib/compile.js';
+import { runBin } from '../lib/native.js';
 import path from 'path';
 import fs from 'fs';
-const execAsync = promisify(exec);
 const WA_LIMIT = 60000;
 function getQuoted(message) {
     return message?.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
@@ -76,7 +74,7 @@ export default {
                 const buf = await downloadMediaMessage(msgObj, 'buffer', {});
                 const tmpFile = path.join(tempDir, `analyze_in_${id}.txt`);
                 fs.writeFileSync(tmpFile, buf);
-                const result = await execAsync(`"${binPath}" --file "${tmpFile}"`, { timeout: 30000 });
+                const result = await runBin('analyze', ['--file', tmpFile], { timeout: 30000 });
                 stdout = result.stdout;
                 try {
                     fs.unlinkSync(tmpFile);
@@ -86,7 +84,7 @@ export default {
             else {
                 const tmpFile = path.join(tempDir, `analyze_in_${id}.txt`);
                 fs.writeFileSync(tmpFile, textInput);
-                const result = await execAsync(`"${binPath}" --file "${tmpFile}"`, { timeout: 30000 });
+                const result = await runBin('analyze', ['--file', tmpFile], { timeout: 30000 });
                 stdout = result.stdout;
                 try {
                     fs.unlinkSync(tmpFile);

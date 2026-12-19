@@ -10,11 +10,11 @@
  *                                                                           *
  *****************************************************************************/
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { promisify } from 'util';
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 export default {
     command: 'vnote',
     aliases: ['voicenote', 'vn'],
@@ -41,7 +41,7 @@ export default {
                 buffer = Buffer.concat([buffer, chunk]);
             console.log('[VNOTE] original size:', buffer.length, 'mimetype:', quoted.audioMessage.mimetype);
             fs.writeFileSync(tmpIn, buffer);
-            await execAsync(`ffmpeg -y -i "${tmpIn}" -c:a libopus -b:a 64k -ar 48000 -ac 1 "${tmpOut}"`);
+            await execFileAsync('ffmpeg', ['-y', '-i', tmpIn, '-c:a', 'libopus', '-b:a', '64k', '-ar', '48000', '-ac', '1', tmpOut]);
             const opusBuffer = fs.readFileSync(tmpOut);
             console.log('[VNOTE] converted size:', opusBuffer.length);
             await sock.sendMessage(chatId, {

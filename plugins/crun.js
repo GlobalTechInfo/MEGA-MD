@@ -1,9 +1,9 @@
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 import fs from 'fs';
 import path from 'path';
 import { TEMP_DIR } from '../lib/paths.js';
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 export default {
     command: 'crun',
     aliases: ['cpp', 'runcpp', 'c++'],
@@ -63,7 +63,7 @@ export default {
             }, { quoted: message });
             // Compile
             try {
-                await execAsync(`g++ -o ${binFile} ${srcFile} -std=c++17 -O2`, { timeout: 15000 });
+                await execFileAsync('g++', ['-o', binFile, srcFile, '-std=c++17', '-O2'], { timeout: 15000 });
             }
             catch (compileErr) {
                 return await sock.sendMessage(chatId, {
@@ -74,7 +74,7 @@ export default {
             // Run with timeout
             let output = '';
             try {
-                const { stdout, stderr } = await execAsync(`timeout 10 ${binFile}`, { timeout: 12000 });
+                const { stdout, stderr } = await execFileAsync(binFile, [], { timeout: 10000 });
                 output = (stdout || stderr || '').trim();
             }
             catch (runErr) {

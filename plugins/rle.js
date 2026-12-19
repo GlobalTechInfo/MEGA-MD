@@ -1,9 +1,7 @@
 import { downloadMediaMessage } from '@whiskeysockets/baileys';
-import { exec } from 'child_process';
-import { promisify } from 'util';
+import { runBin } from '../lib/native.js';
 import path from 'path';
 import fs from 'fs';
-const execAsync = promisify(exec);
 function getQuoted(message) {
     return message?.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
 }
@@ -89,7 +87,7 @@ export default {
                 const outFile = path.join(tempDir, `rle_out_${id}.rle`);
                 fs.writeFileSync(inFile, inputBuffer);
                 await sock.sendMessage(chatId, { text: '🗜️ Compressing...', ...channelInfo }, { quoted: message });
-                const { stdout, stderr } = await execAsync(`"${binPath}" compress file "${inFile}"`, { timeout: 60000, maxBuffer: 100 * 1024 * 1024 });
+                const { stdout, stderr } = await runBin('rle', ['compress', 'file', inFile], { timeout: 60000, maxBuffer: 100 * 1024 * 1024 });
                 const result = stdout.trim();
                 fs.writeFileSync(outFile, result);
                 // Parse stats
@@ -142,7 +140,7 @@ export default {
                 await sock.sendMessage(chatId, { text: '📦 Decompressing...', ...channelInfo }, { quoted: message });
                 const inFile = path.join(tempDir, `rle_dec_in_${id}.txt`);
                 fs.writeFileSync(inFile, encodedData);
-                const { stdout, stderr } = await execAsync(`"${binPath}" decompress text "${encodedData.replace(/"/g, '\\"')}"`, { timeout: 60000, maxBuffer: 100 * 1024 * 1024 });
+                const { stdout, stderr } = await runBin('rle', ['decompress', 'text', encodedData], { timeout: 60000, maxBuffer: 100 * 1024 * 1024 });
                 if (stderr && !stdout) {
                     return await sock.sendMessage(chatId, { text: `❌ ${stderr.trim()}`, ...channelInfo }, { quoted: message });
                 }

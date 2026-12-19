@@ -1,7 +1,4 @@
-import { exec } from 'child_process';
-import { promisify } from 'util';
-import path from 'path';
-const execAsync = promisify(exec);
+import { runPy } from '../lib/native.js';
 export default {
     command: 'sudoku',
     aliases: ['sudokugen', 'sudokusolve', 'sdk'],
@@ -10,7 +7,6 @@ export default {
     usage: '.sudoku generate [easy|medium|hard]\n.sudoku solve <81 digits, 0 for empty>',
     async handler(sock, message, args, context) {
         const { chatId, channelInfo } = context;
-        const scriptPath = path.join(process.cwd(), 'lib', 'sudoku.py');
         if (!args.length || args[0] === 'help') {
             return await sock.sendMessage(chatId, {
                 text: `🧩 *Sudoku*\n\n` +
@@ -38,7 +34,7 @@ export default {
                 ...channelInfo
             }, { quoted: message });
             try {
-                const { stdout } = await execAsync(`python3 "${scriptPath}" generate ${difficulty}`, { timeout: 30000 });
+                const { stdout } = await runPy('sudoku.py', ['generate', difficulty], { timeout: 30000 });
                 const data = JSON.parse(stdout.trim());
                 if (data.error) {
                     return await sock.sendMessage(chatId, {
@@ -82,7 +78,7 @@ export default {
                 ...channelInfo
             }, { quoted: message });
             try {
-                const { stdout } = await execAsync(`python3 "${scriptPath}" solve ${grid}`, { timeout: 30000 });
+                const { stdout } = await runPy('sudoku.py', ['solve', grid], { timeout: 30000 });
                 const data = JSON.parse(stdout.trim());
                 if (data.error) {
                     return await sock.sendMessage(chatId, {

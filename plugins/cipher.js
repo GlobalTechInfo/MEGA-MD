@@ -1,7 +1,4 @@
-import { getBin } from '../lib/compile.js';
-import { exec } from 'child_process';
-import { promisify } from 'util';
-const execAsync = promisify(exec);
+import { runBin } from '../lib/native.js';
 export default {
     command: 'cipher',
     aliases: ['encrypt', 'decrypt', 'encode', 'crypt'],
@@ -56,10 +53,7 @@ export default {
             }, { quoted: message });
         }
         try {
-            const bin = getBin('cipher');
-            const safeText = text.replace(/"/g, '\\"');
-            const safeKey = key.replace(/"/g, '\\"');
-            const { stdout, stderr } = await execAsync(`"${bin}" ${cipherType} ${mode} "${safeKey}" "${safeText}"`, { timeout: 10000 });
+            const { stdout, stderr } = await runBin('cipher', [cipherType, mode, key, text], { timeout: 10000 });
             if (stderr && !stdout) {
                 return await sock.sendMessage(chatId, {
                     text: `❌ ${stderr.trim()}`,
