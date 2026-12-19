@@ -5,6 +5,11 @@ export default {
     category: 'general',
     description: 'Show WhatsApp community info and linked groups',
     usage: '.communityinfo <community/group jid | list>',
+    ownerOnly: false,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

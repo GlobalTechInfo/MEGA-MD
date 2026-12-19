@@ -9,6 +9,11 @@ export default {
     category: 'tools',
     description: 'Hash text or a replied file (md5, sha1, sha256, crc32)',
     usage: '.hash [md5|sha1|sha256|crc32] <text or reply to a file>',
+    ownerOnly: false,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

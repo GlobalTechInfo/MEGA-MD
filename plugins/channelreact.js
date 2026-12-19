@@ -6,6 +6,10 @@ export default {
     description: 'React to a WhatsApp channel post',
     usage: '.channelreact <jid> [emoji] (reply to the post)',
     ownerOnly: true,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

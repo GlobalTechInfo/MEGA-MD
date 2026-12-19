@@ -5,6 +5,11 @@ export default {
     category: 'general',
     description: 'Show WhatsApp channel info',
     usage: '.channelinfo <channel jid | invite link>',
+    ownerOnly: false,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

@@ -4,6 +4,11 @@ export default {
     category: 'general',
     description: 'Find a WhatsApp account by username',
     usage: '.resolveusername <name> [key]',
+    ownerOnly: false,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

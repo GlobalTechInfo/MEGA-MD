@@ -6,6 +6,10 @@ export default {
     description: 'Post, edit or delete a WhatsApp channel post',
     usage: '.channelpost <jid> [edit|delete] <text>',
     ownerOnly: true,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

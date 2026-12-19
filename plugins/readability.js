@@ -8,6 +8,11 @@ export default {
     category: 'tools',
     description: 'Readability score of a text (Flesch)',
     usage: '.readability <text or reply to a text/file>',
+    ownerOnly: false,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

@@ -6,6 +6,10 @@ export default {
     description: 'Create or manage a WhatsApp channel you own',
     usage: '.channelmanage <create|name|desc|pic|removepic|owner|demote|delete> ...',
     ownerOnly: true,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

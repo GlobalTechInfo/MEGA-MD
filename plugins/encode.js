@@ -6,6 +6,11 @@ export default {
     category: 'tools',
     description: 'Encode or decode text as base32, base58, base85 or hex',
     usage: '.encode <base32|base58|base85|hex> [decode] <text>',
+    ownerOnly: false,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

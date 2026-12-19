@@ -6,6 +6,10 @@ export default {
     description: 'Set or remove your username key',
     usage: '.usernamekey <4 digits | 6 letters/digits | off>',
     ownerOnly: true,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

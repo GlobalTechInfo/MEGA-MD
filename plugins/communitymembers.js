@@ -7,6 +7,10 @@ export default {
     description: 'Manage WhatsApp community members and join requests',
     usage: '.communitymembers <add|remove|promote|demote> <community jid> <@user|number>',
     ownerOnly: true,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

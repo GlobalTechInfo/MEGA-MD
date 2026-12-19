@@ -6,6 +6,10 @@ export default {
     description: 'Create a WhatsApp community or a group inside one',
     usage: '.communitycreate <subject> | <description>',
     ownerOnly: true,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

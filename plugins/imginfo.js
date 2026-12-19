@@ -6,6 +6,11 @@ export default {
     category: 'tools',
     description: 'Show image format, size, dimensions and metadata',
     usage: '.imginfo (reply to an image)',
+    ownerOnly: false,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

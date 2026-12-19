@@ -7,6 +7,11 @@ export default {
     category: 'tools',
     description: 'Show the differences between two texts',
     usage: '.diff <text1> | <text2>\n.diff <text2> (replying to text1)',
+    ownerOnly: false,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

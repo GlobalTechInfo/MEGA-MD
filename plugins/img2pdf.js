@@ -7,6 +7,11 @@ export default {
     category: 'tools',
     description: 'Convert an image into a PDF document',
     usage: '.img2pdf (reply to an image)',
+    ownerOnly: false,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

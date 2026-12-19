@@ -9,6 +9,11 @@ export default {
     category: 'tools',
     description: 'CSV to JSON or table, or column statistics',
     usage: '.csv <tojson|totable|stats> <csv text or reply to a .csv file>',
+    ownerOnly: false,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

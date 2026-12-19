@@ -5,6 +5,11 @@ export default {
     category: 'general',
     description: 'Check if a WhatsApp username is available',
     usage: '.checkusername <name>',
+    ownerOnly: false,
+    groupOnly: false,
+    adminOnly: false,
+    isPrefixless: false,
+    cooldown: 5,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};
