@@ -26,7 +26,8 @@
     "audit": "npm audit --omit=dev",
     "test:coverage": "vitest run --coverage",
     "audit:ci": "npm audit --audit-level=high",
-    "verify": "npm run lint && npm test && npm run audit:ci"
+    "verify": "npm run lint && npm test && npm run audit:ci",
+    "bench": "node scripts/bench.mjs"
   },
   "keywords": [
     "whatsapp-bot",
