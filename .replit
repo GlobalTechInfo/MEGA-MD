@@ -1,5 +1,5 @@
 modules = ["nodejs-24", "web", "nix"]
-run = "npm install && npm start"
+run = "npm ci && npm start"
 
 [nix]
 channel = "stable-25_05"

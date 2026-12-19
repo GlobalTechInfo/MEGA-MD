@@ -23,7 +23,10 @@
     "test:unit": "vitest run test/unit",
     "test:integration": "vitest run test/integration",
     "test:watch": "vitest",
-    "audit": "npm audit --omit=dev"
+    "audit": "npm audit --omit=dev",
+    "test:coverage": "vitest run --coverage",
+    "audit:ci": "npm audit --audit-level=high",
+    "verify": "npm run lint && npm test && npm run audit:ci"
   },
   "keywords": [
     "whatsapp-bot",
@@ -80,6 +83,7 @@
     "yt-search": "^2.12.1"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.0.2",
     "nodemon": "^3.1.14",
     "vitest": "^4.0.18"

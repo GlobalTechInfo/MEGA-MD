@@ -592,9 +592,10 @@ DB_URL=./data/baileys.db
 | `npm run start:fresh` | Reset data files then start |
 | `npm run dev` | Watch mode with auto-restart |
 | `npm run reset-data` | Re-initialize all JSON data files |
-| `npm run reset-session` | Delete `session/` folder |
+| `npm run reset-session` | Delete `session/` folder and `session.db` |
 | `npm run lint` | Run ESLint |
 | `npm test` | Run all tests |
+| `npm run verify` | Lint + tests + audit before pushing |
 
 ---
 
@@ -694,7 +695,7 @@ PORT=3000 npm start
 The codebase has a comprehensive test suite covering all core systems:
 
 ```bash
-npm test                # Run all 178 tests
+npm test                # Run the test suite
 npm run test:coverage   # Run with coverage report
 npm run test:watch      # Watch mode during development
 ```
@@ -753,5 +754,14 @@ npm run test:watch      # Watch mode during development
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=100&section=footer" width="100%"/>
 
 ⭐ **If this project helped you, please give it a star!** ⭐
+
+## ✅ Checks before push
+
+Run the same checks CI runs:
+
+```bash
+npm ci
+npm run verify
+```
 
 </div>
