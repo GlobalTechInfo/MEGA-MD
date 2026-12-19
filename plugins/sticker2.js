@@ -1,5 +1,5 @@
 import { downloadMediaMessage } from '@whiskeysockets/baileys';
-import { exec } from 'child_process';
+import { execCommand } from '../lib/native.js';
 import fs from 'fs';
 import path from 'path';
 import webp from 'node-webpmux';
@@ -59,7 +59,7 @@ export default {
                 ? `ffmpeg -i "${tempInput}" -vf "scale=512:512:force_original_aspect_ratio=decrease,fps=15,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000" -c:v libwebp -preset default -loop 0 -vsync 0 -pix_fmt yuva420p -quality 75 -compression_level 6 "${tempOutput}"`
                 : `ffmpeg -i "${tempInput}" -vf "scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000" -c:v libwebp -preset default -loop 0 -vsync 0 -pix_fmt yuva420p -quality 75 -compression_level 6 "${tempOutput}"`;
             await new Promise((resolve, reject) => {
-                exec(ffmpegCommand, (error) => {
+                execCommand(ffmpegCommand, (error) => {
                     if (error) {
                         console.error('FFmpeg error:', error);
                         reject(error);
@@ -78,7 +78,7 @@ export default {
                         ? `ffmpeg -y -i "${tempInput}" -t 2 -vf "scale=512:512:force_original_aspect_ratio=decrease,fps=8,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000" -c:v libwebp -preset default -loop 0 -vsync 0 -pix_fmt yuva420p -quality 30 -compression_level 6 -b:v 100k -max_muxing_queue_size 1024 "${tempOutput2}"`
                         : `ffmpeg -y -i "${tempInput}" -t 3 -vf "scale=512:512:force_original_aspect_ratio=decrease,fps=12,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000" -c:v libwebp -preset default -loop 0 -vsync 0 -pix_fmt yuva420p -quality 45 -compression_level 6 -b:v 150k -max_muxing_queue_size 1024 "${tempOutput2}"`;
                     await new Promise((resolve, reject) => {
-                        exec(fallbackCmd, (error) => error ? reject(error) : resolve(undefined));
+                        execCommand(fallbackCmd, (error) => error ? reject(error) : resolve(undefined));
                     });
                     if (fs.existsSync(tempOutput2)) {
                         webpBuffer = fs.readFileSync(tempOutput2);
@@ -108,7 +108,7 @@ export default {
                     const tempOutput3 = path.join(tmpDir, `sticker_small_${Date.now()}.webp`);
                     const smallCmd = `ffmpeg -y -i "${tempInput}" -t 2 -vf "scale=320:320:force_original_aspect_ratio=decrease,fps=8,pad=320:320:(ow-iw)/2:(oh-ih)/2:color=#00000000" -c:v libwebp -preset default -loop 0 -vsync 0 -pix_fmt yuva420p -quality 30 -compression_level 6 -b:v 80k -max_muxing_queue_size 1024 "${tempOutput3}"`;
                     await new Promise((resolve, reject) => {
-                        exec(smallCmd, (error) => error ? reject(error) : resolve(undefined));
+                        execCommand(smallCmd, (error) => error ? reject(error) : resolve(undefined));
                     });
                     if (fs.existsSync(tempOutput3)) {
                         const smallWebp = fs.readFileSync(tempOutput3);

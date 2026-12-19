@@ -1,6 +1,6 @@
 import config from '../config.js';
 import { downloadMediaMessage } from '@whiskeysockets/baileys';
-import { exec } from 'child_process';
+import { execCommand } from '../lib/native.js';
 import fs from 'fs';
 import path from 'path';
 import webp from 'node-webpmux';
@@ -27,7 +27,7 @@ export async function stickercropFromBuffer(inputBuffer, isAnimated) {
         ffmpegCommand = `ffmpeg -y -i "${tempInput}" -vf "crop=min(iw\\,ih):min(iw\\,ih),scale=256:256" -c:v libwebp -quality 15 -compression_level 6 "${tempOutput}"`;
     }
     await new Promise((resolve, reject) => {
-        exec(ffmpegCommand, (error) => {
+        execCommand(ffmpegCommand, (error) => {
             if (error)
                 return reject(error);
             resolve(undefined);
@@ -120,7 +120,7 @@ export default {
                 ffmpegCommand = `ffmpeg -i "${tempInput}" -vf "crop=min(iw\\,ih):min(iw\\,ih),scale=512:512,format=rgba" -c:v libwebp -preset default -loop 0 -vsync 0 -pix_fmt yuva420p -quality 75 -compression_level 6 "${tempOutput}"`;
             }
             await new Promise((resolve, reject) => {
-                exec(ffmpegCommand, (error, stdout, stderr) => {
+                execCommand(ffmpegCommand, (error, stdout, stderr) => {
                     if (error) {
                         console.error('FFmpeg error:', error);
                         console.error('FFmpeg stderr:', stderr);

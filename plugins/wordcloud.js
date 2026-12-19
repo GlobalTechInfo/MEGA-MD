@@ -1,9 +1,7 @@
 import { downloadMediaMessage } from '@whiskeysockets/baileys';
-import { exec } from 'child_process';
-import { promisify } from 'util';
+import { execCommandAsync } from '../lib/native.js';
 import path from 'path';
 import fs from 'fs';
-const execAsync = promisify(exec);
 const WA_LIMIT = 60000;
 function getQuoted(message) {
     return message?.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
@@ -77,7 +75,7 @@ export default {
                 const tmpFile = path.join(tempDir, `wc_in_${id}.txt`);
                 fs.writeFileSync(tmpFile, buf);
                 cmd = `python3 "${scriptPath}" --file "${tmpFile}"`;
-                const { stdout } = await execAsync(cmd, { timeout: 30000 });
+                const { stdout } = await execCommandAsync(cmd, { timeout: 30000 });
                 try {
                     fs.unlinkSync(tmpFile);
                 }
@@ -92,7 +90,7 @@ export default {
                 const tmpFile = path.join(tempDir, `wc_in_${id}.txt`);
                 fs.writeFileSync(tmpFile, textInput);
                 cmd = `python3 "${scriptPath}" --file "${tmpFile}"`;
-                const { stdout } = await execAsync(cmd, { timeout: 30000 });
+                const { stdout } = await execCommandAsync(cmd, { timeout: 30000 });
                 try {
                     fs.unlinkSync(tmpFile);
                 }

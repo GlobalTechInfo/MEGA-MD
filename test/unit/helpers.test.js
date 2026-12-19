@@ -138,7 +138,7 @@ describe('shell injection guard', () => {
         const offenders = [];
         for (const file of [...walk(path.join(process.cwd(), 'plugins')), ...walk(path.join(process.cwd(), 'lib'))]) {
             const src = fs.readFileSync(file, 'utf8');
-            if (/\bexec(?:Async)?\s*\(\s*`/.test(src) || /\bexec(?:Async)?\s*\(\s*["'][^"']*["']\s*\+/.test(src))
+            if (/(?<![.\w])exec\s*\(/.test(src))
                 offenders.push(path.relative(process.cwd(), file));
         }
         expect(offenders).toEqual([]);

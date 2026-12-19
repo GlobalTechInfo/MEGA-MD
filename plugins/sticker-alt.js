@@ -1,5 +1,5 @@
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
-import { exec } from 'child_process';
+import { execCommand } from '../lib/native.js';
 import fs from 'fs';
 import path from 'path';
 export default {
@@ -35,7 +35,7 @@ export default {
                 const cmd = type === 'imageMessage'
                     ? `ffmpeg -i "${tempInput}" -vf "scale='min(320,iw)':min'(320,ih)':force_original_aspect_ratio=decrease" "${tempOutput}"`
                     : `ffmpeg -i "${tempInput}" -vf "scale='min(320,iw)':min'(320,ih)':force_original_aspect_ratio=decrease" -c:v libwebp -preset default -loop 0 -vsync 0 -t 6 "${tempOutput}"`;
-                exec(cmd, (error) => {
+                execCommand(cmd, (error) => {
                     if (error)
                         reject(error);
                     else

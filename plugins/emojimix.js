@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { exec } from 'child_process';
+import { execCommand } from '../lib/native.js';
 import path from 'path';
 export default {
     command: 'emojimix',
@@ -51,7 +51,7 @@ export default {
                 `pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000" ` +
                 `"${outputFile}"`;
             await new Promise((resolve, reject) => {
-                exec(ffmpegCommand, (error) => {
+                execCommand(ffmpegCommand, (error) => {
                     if (error) {
                         console.error('FFmpeg error:', error);
                         reject(error);

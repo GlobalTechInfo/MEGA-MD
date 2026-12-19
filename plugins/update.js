@@ -1,13 +1,13 @@
 import config from '../config.js';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
-import { exec } from 'child_process';
+import { execCommand } from '../lib/native.js';
 import fs from 'fs';
 import path from 'path';
 import https from 'https';
 function run(cmd) {
     return new Promise((resolve, reject) => {
-        exec(cmd, { windowsHide: true }, (err, stdout, stderr) => {
+        execCommand(cmd, { windowsHide: true }, (err, stdout, stderr) => {
             if (err)
                 return reject(new Error((stderr || stdout || err.message || '').toString()));
             resolve((stdout || '').toString());

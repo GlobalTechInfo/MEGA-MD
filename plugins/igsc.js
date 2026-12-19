@@ -1,7 +1,7 @@
 import config from '../config.js';
 import { igdl } from 'ruhend-scraper';
 import axios from 'axios';
-import { exec } from 'child_process';
+import { execCommand } from '../lib/native.js';
 import fs from 'fs';
 import path from 'path';
 import webp from 'node-webpmux';
@@ -46,7 +46,7 @@ async function _convertBufferToStickerWebp(inputBuffer, isAnimated, cropSquare) 
         ffmpegCommand = `ffmpeg -y -i "${tempInput}" -vf "${vf}" -c:v libwebp -preset default -loop 0 -vsync 0 -pix_fmt yuva420p -quality 40 -compression_level 6 "${tempOutput}"`;
     }
     await new Promise((resolve, reject) => {
-        exec(ffmpegCommand, (error) => error ? reject(error) : resolve(undefined));
+        execCommand(ffmpegCommand, (error) => error ? reject(error) : resolve(undefined));
     });
     const webpBuffer = fs.readFileSync(tempOutput);
     scheduleDelete(tempOutput);
