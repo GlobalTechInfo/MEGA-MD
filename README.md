@@ -9,8 +9,8 @@
 <br/>
 
 [![Version](https://img.shields.io/badge/Version-6.0.0-blue?style=for-the-badge&logo=github)](https://github.com/GlobalTechInfo/MEGA-MD)
-[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
-[![WhatsApp](https://img.shields.io/badge/Baileys-7.x-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://github.com/WhiskeySockets/Baileys)
+[![Node.js](https://img.shields.io/badge/Node.js-24%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
+[![WhatsApp](https://img.shields.io/badge/Baileys-7.2.x-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://github.com/WhiskeySockets/Baileys)
 [![Stars](https://img.shields.io/github/stars/GlobalTechInfo/MEGA-MD?style=for-the-badge&logo=starship&color=gold)](https://github.com/GlobalTechInfo/MEGA-MD/stargazers)
 [![Forks](https://img.shields.io/github/forks/GlobalTechInfo/MEGA-MD?style=for-the-badge&logo=git&color=orange)](https://github.com/GlobalTechInfo/MEGA-MD/network/members)
 
@@ -236,7 +236,7 @@ npm start
 sudo bash <(curl -fsSL https://raw.githubusercontent.com/GlobalTechInfo/MEGA-MD/main/lib/install.sh)
 ```
 > [!IMPORTANT]
-> This automatically installs Node.js 20, ffmpeg, libvips, libwebp, PM2, clones the repo, builds it, and sets up data files.
+> This automatically installs Node.js 24, ffmpeg, libvips, libwebp, PM2, clones the repo, builds it, and sets up data files.
 
 ```bash
 # After install:
@@ -361,7 +361,7 @@ npm start
 
 4. Click **Run**
 
-`replit.nix` automatically installs: Node.js 20, ffmpeg, imagemagick, libwebp, SQLite, pm2 etc.
+`replit.nix` automatically installs: Node.js 24, ffmpeg, imagemagick, libwebp, SQLite, pm2 etc.
 
 > [!TIP]
 > Free Replit instances sleep after inactivity. Use [UptimeRobot](https://uptimerobot.com) to ping your Replit URL every 5 minutes to keep it alive.
@@ -511,7 +511,7 @@ docker logs -f mega-md
 > For Pterodactyl-based hosting panels (Fosshost, Skynode, Optiklink etc.):
 > Use brave browser or any adguard to avoid ads from hosting panels
 
-1. Create server with a **Node.js 20+ egg**
+1. Create server with a **Node.js 24+ egg**
 2. Set startup command:
    ```
    npm install && npm start
@@ -521,7 +521,7 @@ docker logs -f mega-md
 5. Start the server
 
 > [!IMPORTANT]
-> Ensure the egg uses **Node.js 20 or newer**. If your panel supports Docker, use the included `Dockerfile` instead for best compatibility.
+> Ensure the egg uses **Node.js 24 or newer**. If your panel supports Docker, use the included `Dockerfile` instead for best compatibility.
 
 ---
 

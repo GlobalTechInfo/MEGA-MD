@@ -16,10 +16,10 @@ echo "📦 Installing system dependencies..."
 apt-get update -qq
 apt-get install -y curl git ffmpeg libvips-dev build-essential libwebp-dev
 
-# Install Node.js 20
-if ! command -v node &> /dev/null || [ "$(node -v | cut -d'.' -f1 | tr -d 'v')" -lt 20 ]; then
-  echo "📦 Installing Node.js 20..."
-  curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+# Install Node.js 24
+if ! command -v node &> /dev/null || [ "$(node -v | cut -d'.' -f1 | tr -d 'v')" -lt 24 ]; then
+  echo "📦 Installing Node.js 24..."
+  curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
   apt-get install -y nodejs
 fi
 

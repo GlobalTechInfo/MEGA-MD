@@ -41,8 +41,24 @@ export default {
                 `*CPU Load:* ${cpuLoad}\n` +
                 `*Platform:* ${platform} (${arch})\n` +
                 `*Node.js:* ${nodeVersion}\n`;
+            const isPrivate = /@(s\.whatsapp\.net|lid)$/.test(chatId);
+            if (isPrivate) {
+                await sock.sendMessage(chatId, { text }, { quoted: message });
+                return;
+            }
             await sock.sendMessage(chatId, {
-                text,
+                interactive: {
+                    header: { title: `🤖 ${config.botName}` },
+                    body: text,
+                    footer: config.botName,
+                    nativeFlow: {
+                        buttons: [
+                            { type: 'quick_reply', id: 'menu', text: '📋 Menu' },
+                            { type: 'quick_reply', id: 'ping', text: '🏓 Ping' },
+                            { type: 'quick_reply', id: 'owner', text: '👑 Owner' }
+                        ]
+                    }
+                },
                 contextInfo: {
                     forwardingScore: 999,
                     isForwarded: true,

@@ -203,16 +203,36 @@ export default {
             },
             categories: commandHandler.categories
         });
-        if (fs.existsSync(imagePath)) {
-            await sock.sendMessage(chatId, {
-                image: { url: imagePath },
-                caption: text,
-                ...channelInfo
-            }, { quoted: message });
+        const isPrivate = /@(s\.whatsapp\.net|lid)$/.test(chatId);
+        if (isPrivate) {
+            if (fs.existsSync(imagePath)) {
+                await sock.sendMessage(chatId, {
+                    image: { url: imagePath },
+                    caption: text,
+                    ...channelInfo
+                }, { quoted: message });
+            }
+            else {
+                await sock.sendMessage(chatId, { text, ...channelInfo }, { quoted: message });
+            }
+            return;
         }
-        else {
-            await sock.sendMessage(chatId, { text, ...channelInfo }, { quoted: message });
-        }
+        await sock.sendMessage(chatId, {
+            interactive: {
+                header: fs.existsSync(imagePath) ? { image: { url: imagePath } } : { title: config.botName },
+                body: text,
+                footer: config.botName,
+                nativeFlow: {
+                    buttons: [
+                        { type: 'quick_reply', id: 'menu', text: '📋 Menu' },
+                        { type: 'quick_reply', id: 'ping', text: '🏓 Ping' },
+                        { type: 'quick_reply', id: 'alive', text: '💚 Alive' },
+                        { type: 'quick_reply', id: 'owner', text: '👑 Owner' }
+                    ]
+                }
+            },
+            ...channelInfo
+        }, { quoted: message });
     }
 };
 /*****************************************************************************

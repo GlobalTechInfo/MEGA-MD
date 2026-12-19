@@ -12,17 +12,19 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 import { smsg } from './lib/myfunc.js';
 import { compileAll } from './lib/compile.js';
-import makeWASocket, { DisconnectReason, fetchLatestBaileysVersion, Browsers, jidDecode, jidNormalizedUser, makeCacheableSignalKeyStore, delay } from '@whiskeysockets/baileys';
+import makeWASocket, { DisconnectReason, fetchLatestBaileysVersion, Browsers, jidDecode, jidNormalizedUser, makeCacheableSignalKeyStore, delay, WAMessageStubType } from '@whiskeysockets/baileys';
 import NodeCache from 'node-cache';
 import pino from 'pino';
 import config from './config.js';
 import store from './lib/lightweight_store.js';
 import { openAuthState, clearAuthState } from './lib/authState.js';
+import { rememberServerId } from './lib/channel.js';
 import SaveCreds from './lib/session.js';
 import { server, PORT } from './lib/server.js';
 import { printLog } from './lib/print.js';
 import { writeErrorLog } from './lib/logger.js';
 import { handleMessages, handleGroupParticipantUpdate, handleStatus, handleCall } from './lib/messageHandler.js';
+import { handleMessageRevocation } from './plugins/antidelete.js';
 import commandHandler from './lib/commandHandler.js';
 store.readFromFile();
 setInterval(() => store.writeToFile(), config.storeWriteInterval || 10000);
@@ -215,8 +217,8 @@ async function startQasimDev() {
                 const jid = jidNormalizedUser(key.remoteJid);
                 const msg = await store.loadMessage(jid, key.id);
                 if (!msg || Boolean(msg.key?.fromMe) !== Boolean(key.fromMe))
-                    return "";
-                return msg.message || "";
+                    return undefined;
+                return msg.message || undefined;
             },
             msgRetryCounterCache,
             defaultQueryTimeoutMs: 60000,
@@ -274,6 +276,8 @@ async function startQasimDev() {
                 mek.message = (Object.keys(mek.message)[0] === 'ephemeralMessage')
                     ? mek.message.ephemeralMessage.message
                     : mek.message;
+                if (mek.key?.remoteJid?.endsWith('@newsletter'))
+                    rememberServerId(mek.key.id, mek.key.server_id);
                 if (mek.key && mek.key.remoteJid === 'status@broadcast') {
                     await handleStatus(QasimDev, chatUpdate);
                     return;
@@ -513,6 +517,15 @@ async function startQasimDev() {
         });
         QasimDev.ev.on('messages.reaction', async (reaction) => {
             await handleStatus(QasimDev, reaction);
+        });
+        QasimDev.ev.on('messages.update', async (updates) => {
+            for (const { key, update } of updates) {
+                if (key?.remoteJid?.endsWith('@newsletter'))
+                    rememberServerId(key.id, update?.key?.server_id || key.server_id);
+                if (update?.messageStubType === WAMessageStubType.REVOKE) {
+                    await handleMessageRevocation(QasimDev, { message: { protocolMessage: { key } }, participant: key.participant, key });
+                }
+            }
         });
         return QasimDev;
     }
