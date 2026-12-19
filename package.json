@@ -62,7 +62,7 @@
     "cheerio": "^1.2.0",
     "dotenv": "^16.4.5",
     "express": "^4.22.1",
-    "file-type": "^21.3.4",
+    "file-type": "^22.3.0",
     "form-data": "^4.0.1",
     "gspeak": "^0.0.3",
     "human-readable": "^0.2.1",
