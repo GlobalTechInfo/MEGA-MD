@@ -1,12 +1,13 @@
 import fs from 'fs';
 import path from 'path';
+import { DatabaseSync } from 'node:sqlite';
 import isOwnerOrSudo from '../lib/isOwner.js';
 import { channelInfo } from '../lib/messageConfig.js';
 export default {
     command: 'clearsession',
     aliases: ['clearses', 'csession'],
     category: 'owner',
-    description: 'Clear session files',
+    description: 'Optimize the session store and clear legacy session files',
     usage: '.clearsession',
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
@@ -17,46 +18,52 @@ export default {
                 return await sock.sendMessage(chatId, { text: '*This command can only be used by the owner!*', ...channelInfo });
             }
             const sessionDir = path.join(process.cwd(), 'session');
-            if (!fs.existsSync(sessionDir)) {
-                return await sock.sendMessage(chatId, { text: '*Session directory not found!*', ...channelInfo });
+            const sessionDb = path.join(process.cwd(), 'session.db');
+            const hasDb = fs.existsSync(sessionDb);
+            const hasLegacyFiles = fs.existsSync(sessionDir);
+            if (!hasDb && !hasLegacyFiles) {
+                return await sock.sendMessage(chatId, { text: '*Session not found!*', ...channelInfo });
             }
-            let filesCleared = 0;
-            let errors = 0;
-            const errorDetails = [];
-            await sock.sendMessage(chatId, { text: '🔍 Optimizing session files for better performance...', ...channelInfo });
-            const files = fs.readdirSync(sessionDir);
-            let appStateSyncCount = 0;
-            let preKeyCount = 0;
-            for (const file of files) {
-                if (file.startsWith('app-state-sync-'))
-                    appStateSyncCount++;
-                if (file.startsWith('pre-key-'))
-                    preKeyCount++;
-            }
-            for (const file of files) {
-                if (file === 'creds.json')
-                    continue;
-                if (file.startsWith('app-state-sync-key-'))
-                    continue;
+            await sock.sendMessage(chatId, { text: '🔍 Optimizing session for better performance...', ...channelInfo });
+            let msgText = '✅ Session optimized successfully!\n\n📊 Statistics:\n';
+            if (hasDb) {
+                const db = new DatabaseSync(sessionDb);
                 try {
-                    fs.unlinkSync(path.join(sessionDir, file));
-                    filesCleared++;
+                    db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+                    db.exec('PRAGMA optimize');
                 }
-                catch (err) {
-                    errors++;
-                    errorDetails.push(`Failed to delete ${file}: ${err.message}`);
+                finally {
+                    db.close();
                 }
+                msgText += `• SQLite session: checkpointed and optimized (${(fs.statSync(sessionDb).size / 1024).toFixed(0)} KB)\n`;
             }
-            const msgText = `✅ Session files cleared successfully!\n\n` +
-                `📊 Statistics:\n` +
-                `• Total files cleared: ${filesCleared}\n` +
-                `• App state sync files: ${appStateSyncCount}\n` +
-                `• Pre-key files: ${preKeyCount}\n${ 
-                errors > 0 ? `\n⚠️ Errors encountered: ${errors}\n${errorDetails.join('\n')}` : ''}`;
+            if (hasLegacyFiles) {
+                let filesCleared = 0;
+                let errors = 0;
+                const errorDetails = [];
+                const files = fs.readdirSync(sessionDir);
+                for (const file of files) {
+                    if (file === 'creds.json')
+                        continue;
+                    if (file.startsWith('app-state-sync-key-'))
+                        continue;
+                    try {
+                        fs.unlinkSync(path.join(sessionDir, file));
+                        filesCleared++;
+                    }
+                    catch (err) {
+                        errors++;
+                        errorDetails.push(`Failed to delete ${file}: ${err.message}`);
+                    }
+                }
+                msgText += `• Legacy files cleared: ${filesCleared}\n`;
+                if (errors > 0)
+                    msgText += `\n⚠️ Errors encountered: ${errors}\n${errorDetails.join('\n')}`;
+            }
             await sock.sendMessage(chatId, { text: msgText, ...channelInfo });
         }
-        catch {
-            await sock.sendMessage(chatId, { text: '❌ Failed to clear session files!', ...channelInfo });
+        catch (e) {
+            await sock.sendMessage(chatId, { text: `❌ Failed to optimize session: ${e.message}`, ...channelInfo });
         }
     }
 };

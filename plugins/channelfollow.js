@@ -6,6 +6,7 @@ export default {
     category: 'general',
     description: 'Follow, unfollow, mute or unmute a WhatsApp channel',
     usage: '.channelfollow <channel jid | invite link> [follow|unfollow|mute|unmute]',
+    ownerOnly: true,
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         const channelInfo = context.channelInfo || {};

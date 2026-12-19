@@ -42,6 +42,9 @@ export default {
                 text += JSON.stringify(node).slice(0, 3000);
             }
             if (args.includes('live')) {
+                if (!context.isOwnerOrSudoCheck) {
+                    return await sock.sendMessage(chatId, { text: '❌ Only the bot owner can subscribe to live updates.', ...channelInfo }, { quoted: message });
+                }
                 const sub = await sock.subscribeNewsletterUpdates(jid);
                 text += `\n\n🔔 Live updates: ${sub?.duration ? `subscribed for ${sub.duration}s` : 'not available'}`;
             }

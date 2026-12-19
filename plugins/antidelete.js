@@ -214,6 +214,7 @@ export async function handleMessageRevocation(sock, revocationMessage) {
         const original = messageStore.get(messageId);
         if (!original)
             return;
+        messageStore.delete(messageId);
         const sender = original.sender;
         const senderName = sender.split('@')[0];
         const groupName = original.group ? (await sock.groupMetadata(original.group)).subject : '';
@@ -283,7 +284,6 @@ export async function handleMessageRevocation(sock, revocationMessage) {
                 console.error('Media cleanup error:', err);
             }
         }
-        messageStore.delete(messageId);
     }
     catch (err) {
         console.error('handleMessageRevocation error:', err);

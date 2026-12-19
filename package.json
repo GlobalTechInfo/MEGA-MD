@@ -44,6 +44,9 @@
   },
   "license": "MIT",
   "author": "Qasim Ali",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "dependencies": {
     "@hapi/boom": "^10.0.1",
     "@whiskeysockets/baileys": "^7.2.4",
@@ -89,8 +92,8 @@
     "yargs-parser": "^21.1.1"
   },
   "allowScripts": {
-    "@whiskeysockets/baileys@7.2.4": true,
-    "protobufjs@7.6.6": true,
-    "sharp@0.35.5": true
+    "@whiskeysockets/baileys": true,
+    "protobufjs": true,
+    "sharp": true
   }
 }

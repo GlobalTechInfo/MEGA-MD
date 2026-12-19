@@ -20,6 +20,9 @@ export default {
         }
         try {
             const action = args[1]?.toLowerCase();
+            if (['join', 'revoke'].includes(action) && !context.isOwnerOrSudoCheck) {
+                return await sock.sendMessage(chatId, { text: '❌ Only the bot owner can do that.', ...channelInfo }, { quoted: message });
+            }
             if (action === 'info') {
                 const info = await sock.communityGetInviteInfo(inviteCode(args[0]));
                 return await sock.sendMessage(chatId, {
