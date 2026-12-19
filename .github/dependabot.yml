@@ -5,12 +5,17 @@ updates:
     schedule:
       interval: weekly
     groups:
-      production-dependencies:
+      production-minor-patch:
         dependency-type: production
-      development-dependencies:
+        update-types: [minor, patch]
+      development-minor-patch:
         dependency-type: development
-    open-pull-requests-limit: 5
+        update-types: [minor, patch]
+    open-pull-requests-limit: 10
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      github-actions-minor-patch:
+        update-types: [minor, patch]
