@@ -41,7 +41,8 @@ export default {
                 filename: 'image.jpg',
                 contentType: 'image/jpeg'
             });
-            const response = await axios.post('https://api.remove.bg/v1.0/removebg', form, {
+            const apiUrl = process.env.REMOVEBG_API_URL || 'https://api.remove.bg/v1.0/removebg';
+            const response = await axios.post(apiUrl, form, {
                 headers: { ...form.getHeaders(), 'X-Api-Key': apiKey },
                 responseType: 'arraybuffer',
                 timeout: 60000
